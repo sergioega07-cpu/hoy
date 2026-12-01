@@ -1,241 +1,157 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#080605" />
-  <meta name="description" content="VDOT calculator (Daniels) · Templo Trote" />
+  <meta name="description" content="Calculadora VDOT (Daniels) · Templo Trote" />
   <title>Trote · Templo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link href="./vendor/bootstrap.min.css" rel="stylesheet" />
-  <link href="./templo-theme.css" rel="stylesheet" />
+  <link href="./templo-theme.css?v=2" rel="stylesheet" />
   <script src="./vendor/bootstrap.bundle.min.js" defer></script>
   <script src="./tables.js" defer></script>
+  <script src="./templo-trote.js?v=2" defer></script>
 </head>
 <body>
   <div class="atmos" aria-hidden="true"></div>
   <div class="tint" aria-hidden="true"></div>
   <main class="trote-wrap">
 
-<section class="templo-note" aria-label="Contexto Templo">
-  <h2>Trote · VDOT</h2>
-  <p>Calculadora de Jack Daniels (VDOT, predicción de tiempos y ritmos E/M/T/I/R). No registra sesiones: el diario de trote/híbrido sigue en <strong>Entrenar</strong> (hoy:*).</p>
-  <p><strong>Objetivos (planes, no marcas):</strong> 2400&nbsp;m militares sub-9:30 · 5k · 10k · maratón 42,195&nbsp;km. En vdot no hay 2400&nbsp;m; lo más cercano es 3000&nbsp;m o 2&nbsp;mile (3218&nbsp;m).</p>
-  <p><strong>VO₂ máx Apple Salud 51,3:</strong> solo referencia. VDOT Daniels ≠ VO₂máx de Apple; no se precarga en el slider.</p>
-  <p class="muted">Sin marca reciente verificada en el material: introduce un tiempo de carrera real cuando lo tengas. No se inventan tiempos de entrada.</p>
-</section>
+  <header class="hero">
+    <p class="eyebrow">Trote · VDOT de Daniels</p>
+    <h1>Tus ritmos</h1>
+    <p class="lead">Pon un tiempo real de carrera (mm:ss o h:mm:ss) o mueve el VDOT. Todo se ajusta solo.</p>
+  </header>
 
-      <div class="wrapper">
-        <div class="home"><p><strong>Instructions</strong>: use the form to input a recent race performance or adjust the
-VDOT slider manually to view the training paces for your current fitness level</p>
+  <form id="vdot-calc" onsubmit="return false">
+    <section class="card entrada" aria-label="Entrada">
+      <div class="fields">
+        <label class="field">
+          <span>Tiempo</span>
+          <input type="text" id="time" inputmode="numeric" placeholder="ej. 22:00" autocomplete="off" oninput="loadVdotsForRaceTime()" onchange="loadVdotsForRaceTime()" />
+        </label>
+        <label class="field">
+          <span>Prueba</span>
+          <select id="race" aria-label="Prueba">
+          <option value="1500">1500 m</option>
+          <option value="1609">1 milla</option>
+          <option value="3000">3000 m (ref. 2400 m)</option>
+          <option value="3218">2 millas</option>
+          <option value="5000" selected>5 km</option>
+          <option value="8045">5 millas</option>
+          <option value="10000">10 km</option>
+          <option value="15000">15 km</option>
+          <option value="16090">10 millas</option>
+          <option value="20000">20 km</option>
+          <option value="210975">Media maratón</option>
+          <option value="25000">25 km</option>
+          <option value="30000">30 km</option>
+          <option value="421950">Maratón</option>
+          </select>
+        </label>
+      </div>
+      <div class="vdot-row">
+        <label for="vdot-range" class="vdot-label">VDOT</label>
+        <input type="range" min="30" max="85" step="1" id="vdot-range" aria-label="VDOT" oninput="updateVdotLabel(this.value)" onchange="updateVdotLabel(this.value)" />
+        <input type="text" disabled id="vdot-number" class="vdot-badge" aria-label="VDOT actual" />
+      </div>
+    </section>
 
-<form id="vdot-calc">
-  <div class="row mb-2">
-    <label for="time" class="col-sm-1 col-form-label">time</label>
-    <div class="col-sm-2">
-      <input type="text" class="form-control" id="time" oninput="loadVdotsForRaceTime()" onchange="loadVdotsForRaceTime()" />
-    </div>
-    <label for="race" class="col-sm-2 col-form-label">race type</label>
-    <div class="col-sm-4">
-      <select class="form-select form-control" aria-label="race selector" id="race">
-        <option value="1500">1500m</option>
-        <option value="1609">mile</option>
-        <option value="3000">3000m</option>
-        <option value="3218">2 mile</option>
-        <option value="5000" selected="">5k</option>
-        <option value="8045">5 mile</option>
-        <option value="10000">10k</option>
-        <option value="15000">15k</option>
-        <option value="16090">10 mile</option>
-        <option value="20000">20k</option>
-        <option value="210975">half marathon</option>
-        <option value="25000">25k</option>
-        <option value="30000">30k</option>
-        <option value="421950">marathon</option>
-      </select>
-    </div>
-  </div>
-  <div class="row">
-    <label for="vdot-range" class="col-sm-1 col-form-label">vdot</label>
-    <div class="col-sm-6">
-      <input type="range" class="form-range" min="30" max="85" step="1" id="vdot-range" oninput="updateVdotLabel(this.value)" onchange="updateVdotLabel(this.value)" />
-    </div>
-    <div class="col-sm-2">
-      <input type="text" class="form-control" disabled="" id="vdot-number" />
-    </div>
-  </div>
-  <hr />
+    <section aria-label="Ritmos de entrenamiento">
+      <h2 class="sec">Ritmos de entrenamiento</h2>
+      <div class="paces">
+      <article class="pace pace-E">
+        <div class="pace-head"><span class="letter">E</span><div><h3>Fácil</h3><p>Rodajes, calentamiento y fondo. Puedes conversar.</p></div></div>
+        <div class="pace-main"><b id="calc-pace-E-km"></b><span>/km</span></div>
+        <div class="pace-sub"><b id="calc-pace-E-mile"></b> /milla</div>
+      </article>
+      <article class="pace pace-M">
+        <div class="pace-head"><span class="letter">M</span><div><h3>Maratón</h3><p>Ritmo de carrera de maratón y tiradas largas con ritmo.</p></div></div>
+        <div class="pace-main"><b id="calc-pace-M-km"></b><span>/km</span></div>
+        <div class="pace-sub"><b id="calc-pace-M-mile"></b> /milla</div>
+      </article>
+      <article class="pace pace-T">
+        <div class="pace-head"><span class="letter">T</span><div><h3>Umbral</h3><p>Tempo «cómodamente duro»: bloques sostenidos o series de 1 km.</p></div></div>
+        <div class="chips">
+          <div class="chip"><span>400 m</span><b id="calc-pace-T-400"></b></div>
+          <div class="chip"><span>800 m</span><b id="calc-pace-T-800"></b></div>
+          <div class="chip"><span>1 km</span><b id="calc-pace-T-1000"></b></div>
+          <div class="chip"><span>1 milla</span><b id="calc-pace-T-mile"></b></div>
+        </div>
+      </article>
+      <article class="pace pace-I">
+        <div class="pace-head"><span class="letter">I</span><div><h3>Intervalos</h3><p>Series duras de 3 a 5 min con trote de recuperación.</p></div></div>
+        <div class="chips">
+          <div class="chip"><span>400 m</span><b id="calc-pace-I-400"></b></div>
+          <div class="chip"><span>1 km</span><b id="calc-pace-I-1000"></b></div>
+          <div class="chip"><span>1200 m</span><b id="calc-pace-I-1200"></b></div>
+          <div class="chip"><span>1 milla</span><b id="calc-pace-I-mile"></b></div>
+        </div>
+      </article>
+      <article class="pace pace-R">
+        <div class="pace-head"><span class="letter">R</span><div><h3>Repeticiones</h3><p>Cortas y rápidas, con técnica y recuperación completa.</p></div></div>
+        <div class="chips">
+          <div class="chip"><span>200 m</span><b id="calc-pace-R-200"></b></div>
+          <div class="chip"><span>300 m</span><b id="calc-pace-R-300"></b></div>
+          <div class="chip"><span>400 m</span><b id="calc-pace-R-400"></b></div>
+          <div class="chip"><span>600 m</span><b id="calc-pace-R-600"></b></div>
+          <div class="chip"><span>800 m</span><b id="calc-pace-R-800"></b></div>
+        </div>
+      </article>
+      </div>
+    </section>
 
-  <div class="row">
-    <div class="col-sm-6">
-      <h5>estimated race times</h5>
-      <table class="table table-hover">
-        <thead>
-          <tr>
-            <th scope="col">race</th>
-            <th scope="col">time</th>
-          </tr>
-        </thead>
+    <section class="card objetivos" aria-label="Tus objetivos">
+      <h2 class="sec">Tus objetivos <small>tiempo estimado con este VDOT</small></h2>
+      <ul class="goals">
+        <li class="g2400">
+          <div><b>2400 m militar</b><span>Meta sub-9:30. VDOT no trae 2400 m; usa de referencia:</span></div>
+          <div class="refs"><span>3000 m <b data-mirror="3000"></b></span><span>2 millas <b data-mirror="3218"></b></span></div>
+        </li>
+        <li><div><b>5 km</b></div><b class="t" data-mirror="5000"></b></li>
+        <li><div><b>10 km</b></div><b class="t" data-mirror="10000"></b></li>
+        <li><div><b>Maratón</b><span>42,195 km</span></div><b class="t" data-mirror="421950"></b></li>
+      </ul>
+    </section>
+
+    <details class="card fold">
+      <summary>Todos los tiempos estimados</summary>
+      <table class="race-table">
+        <thead><tr><th>Prueba</th><th>Tiempo</th></tr></thead>
         <tbody>
-          <tr>
-            <td>1500m</td>
-            <td id="calc-race-pred-1500"></td>
-          </tr>
-          <tr>
-            <td>mile</td>
-            <td id="calc-race-pred-1609"></td>
-          </tr>
-          <tr>
-            <td>3000m</td>
-            <td id="calc-race-pred-3000"></td>
-          </tr>
-          <tr>
-            <td>2 mile</td>
-            <td id="calc-race-pred-3218"></td>
-          </tr>
-          <tr>
-            <td>5k</td>
-            <td id="calc-race-pred-5000"></td>
-          </tr>
-          <tr>
-            <td>8k</td>
-            <td id="calc-race-pred-8000"></td>
-          </tr>
-          <tr>
-            <td>5 mile</td>
-            <td id="calc-race-pred-8045"></td>
-          </tr>
-          <tr>
-            <td>10k</td>
-            <td id="calc-race-pred-10000"></td>
-          </tr>
-          <tr>
-            <td>15k</td>
-            <td id="calc-race-pred-15000"></td>
-          </tr>
-          <tr>
-            <td>10 mile</td>
-            <td id="calc-race-pred-16090"></td>
-          </tr>
-          <tr>
-            <td>20k</td>
-            <td id="calc-race-pred-20000"></td>
-          </tr>
-          <tr>
-            <td>half marathon</td>
-            <td id="calc-race-pred-210975"></td>
-          </tr>
-          <tr>
-            <td>25k</td>
-            <td id="calc-race-pred-25000"></td>
-          </tr>
-          <tr>
-            <td>30k</td>
-            <td id="calc-race-pred-30000"></td>
-          </tr>
-          <tr>
-            <td>marathon</td>
-            <td id="calc-race-pred-421950"></td>
-          </tr>
+          <tr><td>1500 m</td><td id="calc-race-pred-1500"></td></tr>
+          <tr><td>1 milla</td><td id="calc-race-pred-1609"></td></tr>
+          <tr class="goal"><td>3000 m</td><td id="calc-race-pred-3000"></td></tr>
+          <tr class="goal"><td>2 millas</td><td id="calc-race-pred-3218"></td></tr>
+          <tr class="goal"><td>5 km</td><td id="calc-race-pred-5000"></td></tr>
+          <tr><td>8 km</td><td id="calc-race-pred-8000"></td></tr>
+          <tr><td>5 millas</td><td id="calc-race-pred-8045"></td></tr>
+          <tr class="goal"><td>10 km</td><td id="calc-race-pred-10000"></td></tr>
+          <tr><td>15 km</td><td id="calc-race-pred-15000"></td></tr>
+          <tr><td>10 millas</td><td id="calc-race-pred-16090"></td></tr>
+          <tr><td>20 km</td><td id="calc-race-pred-20000"></td></tr>
+          <tr><td>Media maratón</td><td id="calc-race-pred-210975"></td></tr>
+          <tr><td>25 km</td><td id="calc-race-pred-25000"></td></tr>
+          <tr><td>30 km</td><td id="calc-race-pred-30000"></td></tr>
+          <tr class="goal"><td>Maratón</td><td id="calc-race-pred-421950"></td></tr>
         </tbody>
       </table>
-    </div>
-    <div class="col-sm-6">
-      <h5>training paces</h5>
-      <div class="list-group">
-        <div class="list-group-item list-group-item-action">
-          <div class="">
-            <h5 class="mb-1">E pace</h5>
-          </div>
-          <table class="table table-sm mb-0">
-            <thead>
-              <tr><th>mile</th><th>km</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td id="calc-pace-E-mile"></td>
-                <td id="calc-pace-E-km"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="list-group-item list-group-item-action">
-          <div class="">
-            <h5 class="mb-1">M pace</h5>
-          </div>
-          <table class="table table-sm mb-0">
-            <thead>
-              <tr><th>mile</th><th>km</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td id="calc-pace-M-mile"></td>
-                <td id="calc-pace-M-km"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="list-group-item list-group-item-action">
-          <div class="">
-            <h5 class="mb-1">T pace</h5>
-          </div>
-          <table class="table table-sm mb-0">
-            <thead>
-              <tr><th>distance</th><th>time</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>400m</td><td id="calc-pace-T-400"></td></tr>
-                <tr><td>800m</td><td id="calc-pace-T-800"></td></tr>
-                <tr><td>1km</td><td id="calc-pace-T-1000"></td></tr>
-                <tr><td>mile</td><td id="calc-pace-T-mile"></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="list-group-item list-group-item-action">
-          <div class="">
-            <h5 class="mb-1">I pace</h5>
-          </div>
-          <table class="table table-sm mb-0">
-            <thead>
-              <tr><th>distance</th><th>time</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>400m</td><td id="calc-pace-I-400"></td></tr>
-                <tr><td>1km</td><td id="calc-pace-I-1000"></td></tr>
-                <tr><td>1200m</td><td id="calc-pace-I-1200"></td></tr>
-                <tr><td>mile</td><td id="calc-pace-I-mile"></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="list-group-item list-group-item-action">
-          <div class="">
-            <h5 class="mb-1">R pace</h5>
-          </div>
-          <table class="table table-sm mb-0">
-            <thead>
-              <tr><th>distance</th><th>time</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>200m</td><td id="calc-pace-R-200"></td></tr>
-              <tr><td>300m</td><td id="calc-pace-R-300"></td></tr>
-              <tr><td>400m</td><td id="calc-pace-R-400"></td></tr>
-              <tr><td>600m</td><td id="calc-pace-R-600"></td></tr>
-              <tr><td>800m</td><td id="calc-pace-R-800"></td></tr>
-          </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</form>
+    </details>
 
-</div>
+    <details class="card fold">
+      <summary>Notas</summary>
+      <ul class="notes">
+        <li>Solo calcula ritmos; no registra sesiones. Tu diario de trote sigue en <strong>Entrenar</strong>.</li>
+        <li>VO₂ máx de Apple Salud (51,3) es solo referencia: no equivale al VDOT y no se precarga.</li>
+        <li>Usa un tiempo real y reciente. Sin marca verificada, mueve el VDOT a mano.</li>
+        <li>Se recuerda el último VDOT en este teléfono.</li>
+      </ul>
+    </details>
+  </form>
 
-      </div>
-    
-    <p class="license-note">Basado en <a href="https://github.com/ZacBlanco/vdot" rel="noopener" target="_blank">ZacBlanco/vdot</a> (GPL-3.0). Solo letras/colores/fondos de Templo.</p>
+    <p class="license-note">Basado en <a href="https://github.com/ZacBlanco/vdot" rel="noopener" target="_blank">ZacBlanco/vdot</a> (GPL-3.0). Cálculo sin cambios; solo presentación Templo.</p>
   </main>
 </body>
 </html>
